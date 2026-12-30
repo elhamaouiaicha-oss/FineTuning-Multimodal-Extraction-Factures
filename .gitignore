@@ -1,0 +1,8 @@
+data/images/
+adaptateur/
+*.safetensors
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+.env
+factures.zip
