@@ -100,3 +100,11 @@ python controle_montants.py
 La première commande exécute les tests sans GPU. La seconde vérifie les prédictions après entraînement sans consulter les réponses attendues. Elle multiplie la quantité par le prix unitaire, arrondit au centime et compare le résultat au montant HT extrait.
 
 Sur 30 factures, le contrôle signale la ligne 1 de la facture 00281 et la ligne 4 de la facture 00142. Une alerte demande de relire la facture. Elle ne permet pas à elle seule de déterminer quel chiffre corriger. Une erreur dans une adresse peut aussi passer inaperçue.
+
+## Test LoRA sur Tesla T4
+
+Le [notebook exécuté dans Colab](Test_LoRA_Factures.ipynb) vérifie une mise à jour de Qwen2.5-VL-3B avec LoRA. Deux factures du lot de validation initial sont intégrées au notebook. La première sert à entraîner le modèle pendant un pas et la seconde à mesurer la perte de contrôle.
+
+La perte de contrôle passe de 0,11346 à 0,11083 (−2,32 %). La variation maximale des poids LoRA atteint environ 0,0001. Ce test confirme la mise à jour des poids. Une seule facture de contrôle ne permet pas de conclure à une amélioration générale ni de reproduire les scores sur 30 factures.
+
+Pour reproduire ce test, ouvrir le notebook dans Colab, sélectionner un GPU T4 et exécuter toutes les cellules. L’adaptateur de test est enregistré dans le dossier temporaire `/content/adaptateur_test` de la session Colab.
