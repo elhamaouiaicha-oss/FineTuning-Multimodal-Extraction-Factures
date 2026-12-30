@@ -1,0 +1,85 @@
+# Fine-tuning LoRA de Qwen2.5-VL-3B pour l'extraction de factures
+
+Activité pratique n°7 — Fine-tuning d'un modèle vision-langage (VLM) pour lire l'image d'une facture
+et produire un JSON structuré (numéro, dates, fournisseur, client, lignes, totaux).
+
+[Compte rendu](COMPTE_RENDU.md) · [Notebook](colab_vlm_factures.ipynb) · [Exemples](EXEMPLES_PREDICTIONS.md)
+
+Les sorties d’entraînement proviennent de la session Colab initiale. Le tableau et les graphiques de scores ont été recalculés à partir des réponses brutes enregistrées. Les 30 images de test sont distinctes des images d’entraînement et de validation par leur chemin. Il s’agit de factures synthétiques réservées au test.
+
+## Résultats (30 factures de test)
+
+| Métrique | Avant (%) | Après (%) | Gain (points) |
+|---|---:|---:|---:|
+| JSON brut strict | 0 | 100 | +100 |
+| JSON après nettoyage | 100 | 100 | 0 |
+| Champs exacts | 98,47 | 99,75 | +1,29 |
+| **Facture exacte** | **63,33** | **93,33** | **+30** |
+| Numéro exact | 100 | 100 | 0 |
+| TTC exact | 100 | 100 | 0 |
+| **Lignes exactes** | **73,33** | **93,33** | **+20** |
+
+Avant adaptation, les 30 réponses sont entourées de balises Markdown. Après adaptation, les 30 objets sont directement lisibles. Le nettoyage permet de récupérer les 30 objets dans les deux cas. Cette distinction sépare le respect du format des erreurs de lecture. Les gains sont calculés avant arrondi.
+
+Le fine-tuning apporte son gain sur les lignes du tableau : 28 factures sur 30 sont entièrement correctes (19 avant).
+Les 2 erreurs restantes sont des erreurs de lecture d'un caractère (un chiffre manquant, un 6 lu 8, un accent) :
+voir [`EXEMPLES_PREDICTIONS.md`](EXEMPLES_PREDICTIONS.md) et [`COMPTE_RENDU.md`](COMPTE_RENDU.md).
+
+![Comparaison avant/après](resultats/comparaison.png)
+![Courbes de loss](resultats/loss.png)
+
+## Données (`data/`)
+
+| Fichier | Exemples |
+|---|---|
+| `train.jsonl` | 242 |
+| `validation.jsonl` | 30 |
+| `test.jsonl` | 30 |
+
+Les 300 images (`images/facture_XXXXX.jpg`) ne sont pas versionnées ; 3 exemples sont dans `data/exemples/`.
+Chaque ligne d'un `.jsonl` contient une image et le JSON attendu :
+
+```json
+{"image": "images/facture_00240.jpg",
+ "label": {"numero": "FAC-2025-00240", "date": "2025-03-28", "date_echeance": "2025-05-12",
+           "mode_paiement": "Virement", "devise": "MAD",
+           "fournisseur": {"nom": "...", "adresse": "...", "ville": "..."},
+           "client": {"nom": "...", "adresse": "...", "ville": "..."},
+           "lignes": [{"designation": "...", "quantite": 2, "prix_unitaire_ht": 282.1, "montant_ht": 564.2}],
+           "total_ht": 12445.4, "taux_tva": 20, "montant_tva": 2489.08, "total_ttc": 14934.48}}
+```
+
+## Méthode
+
+- Modèle : `Qwen/Qwen2.5-VL-3B-Instruct`, entraîné sur Google Colab (GPU T4, float16).
+- LoRA : r = 8, alpha = 16, dropout = 0,05, sur `q_proj` et `v_proj`.
+- `SFTTrainer` : 2 époques, learning rate 1e-4, batch 1 avec accumulation de gradient 4, `completion_only_loss=True`, `gradient_checkpointing`.
+- Évaluation : mêmes 30 factures et même prompt avant/après, avec normalisation des dates et des nombres ;
+  une réponse inexploitable après nettoyage compte zéro.
+
+## Contenu du dépôt
+
+| Fichier / dossier | Rôle |
+|---|---|
+| `colab_vlm_factures.ipynb` | notebook complet : baseline, entraînement, courbes, évaluation avant/après |
+| `data/` | jeux d'entraînement, de validation et de test, 3 images originales et 3 aperçus de test extraits du notebook |
+| `resultats/` | courbes (`loss.png`, `historique.png`), tableau (`comparaison.*`), scores, prédictions |
+| `COMPTE_RENDU.md` | résultats, interprétation, difficultés, améliorations |
+| `EXEMPLES_PREDICTIONS.md` | exemples de prédictions et analyse des erreurs restantes |
+| `exemples_predictions.py` | script qui génère `EXEMPLES_PREDICTIONS.md` à partir des prédictions |
+
+L'adaptateur LoRA (quelques dizaines de Mo) n'est pas versionné.
+
+## Vérifier les résultats sans GPU
+
+Après décompression, ouvrir un terminal dans le dossier du projet et lancer `python verifier_resultats.py` avec Python 3.10 ou plus récent. Le script utilise uniquement la bibliothèque standard. Il contrôle les partitions, les annotations, les prédictions et les sept lignes du tableau.
+
+Le fichier d’entraînement contient 242 lignes pour 240 chemins distincts. La facture 00184 apparaît trois fois à l’identique et reçoit donc davantage de poids. Les lignes originales sont conservées pour documenter l’expérience. Un prochain essai devrait dédupliquer avant entraînement et comparer les résultats sur le même test.
+
+## Reproduire l’entraînement sur Colab
+
+Le jeu complet d’images est externe. Utiliser le fichier factures.zip du TP. Les images et aperçus de démonstration ne suffisent pas pour réentraîner le modèle. La section 8 du notebook génère l’adaptateur nécessaire à la section 12.
+
+1. Déposer `factures.zip` (dossier `images/` et les trois `.jsonl`) à la racine de Google Drive.
+2. Ouvrir `colab_vlm_factures.ipynb` dans Google Colab avec un GPU T4.
+3. Mettre `RAPIDE = True` pour un essai rapide, puis `RAPIDE = False` pour l'entraînement complet (plusieurs heures).
