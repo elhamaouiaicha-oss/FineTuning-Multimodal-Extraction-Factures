@@ -83,3 +83,7 @@ Le jeu complet d’images est externe. Utiliser le fichier factures.zip du TP. L
 1. Déposer `factures.zip` (dossier `images/` et les trois `.jsonl`) à la racine de Google Drive.
 2. Ouvrir `colab_vlm_factures.ipynb` dans Google Colab avec un GPU T4.
 3. Mettre `RAPIDE = True` pour un essai rapide, puis `RAPIDE = False` pour l'entraînement complet (plusieurs heures).
+
+## Origine des résultats
+
+Rendu par Aicha El Hamaoui. Le notebook et les prédictions proviennent du projet FineTuning-VLM-Factures, révision d0c314a. Les scores ont été recalculés à partir des sorties enregistrées.

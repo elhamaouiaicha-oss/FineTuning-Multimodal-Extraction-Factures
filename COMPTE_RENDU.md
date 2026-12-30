@@ -1,7 +1,7 @@
 # Compte rendu — Activité pratique n°7
 ## Fine-tuning d'un modèle vision-langage (Qwen2.5-VL-3B) pour l'extraction de factures
 
-Aya Khalil — EMSI 5IAD G2
+Rendu par Aicha El Hamaoui
 
 ## 1. Objectif
 
