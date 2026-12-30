@@ -87,3 +87,16 @@ Le jeu complet d’images est externe. Utiliser le fichier factures.zip du TP. L
 ## Origine des résultats
 
 Rendu par Aicha El Hamaoui. Le notebook et les prédictions proviennent du projet FineTuning-VLM-Factures, révision d0c314a. Les scores ont été recalculés à partir des sorties enregistrées.
+
+## Contrôles locaux avant livraison
+
+Depuis le dossier du projet avec Python 3.10 ou ultérieur, lancer les commandes suivantes.
+
+```powershell
+python -m unittest -v
+python controle_montants.py
+```
+
+La première commande exécute les tests sans GPU. La seconde vérifie les prédictions après entraînement sans consulter les réponses attendues. Elle multiplie la quantité par le prix unitaire, arrondit au centime et compare le résultat au montant HT extrait.
+
+Sur 30 factures, le contrôle signale la ligne 1 de la facture 00281 et la ligne 4 de la facture 00142. Une alerte demande de relire la facture. Elle ne permet pas à elle seule de déterminer quel chiffre corriger. Une erreur dans une adresse peut aussi passer inaperçue.
