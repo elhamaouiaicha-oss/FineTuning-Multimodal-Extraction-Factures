@@ -78,9 +78,19 @@ Le fichier d’entraînement contient 242 lignes pour 240 chemins distincts. La 
 
 ## Reproduire l’entraînement sur Colab
 
-Le jeu complet d’images est externe. Utiliser le fichier factures.zip du TP. Les images et aperçus de démonstration ne suffisent pas pour réentraîner le modèle. La section 8 du notebook génère l’adaptateur nécessaire à la section 12.
+Les 300 images du TP sont installées localement dans `data/images/` et exclues de Git. Les 242 exemples d’entraînement correspondent à 240 images distinctes. La facture 00184 apparaît trois fois dans le fichier fourni. Les 30 images de validation et les 30 de test sont distinctes de celles de l’entraînement.
 
-1. Déposer `factures.zip` (dossier `images/` et les trois `.jsonl`) à la racine de Google Drive.
+Pour installer les images après clonage sous Windows, exécuter depuis la racine du dépôt dans PowerShell avec Python 3.10 ou plus récent puis vérifier les partitions.
+
+```powershell
+python -m pip install Pillow
+python preparer_dataset.py "$HOME\Downloads\factures.zip"
+python preparer_dataset.py
+```
+
+ Les images et aperçus de démonstration ne suffisent pas pour réentraîner le modèle. La section 8 du notebook génère l’adaptateur nécessaire à la section 12.
+
+1. Placer `factures.zip` à la racine de Mon Drive ou sélectionner le ZIP du cours au moment où Colab le demande.
 2. Ouvrir `colab_vlm_factures.ipynb` dans Google Colab avec un GPU T4.
 3. Mettre `RAPIDE = True` pour un essai rapide, puis `RAPIDE = False` pour l'entraînement complet (plusieurs heures).
 
