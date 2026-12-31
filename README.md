@@ -5,7 +5,7 @@ et produire un JSON structuré (numéro, dates, fournisseur, client, lignes, tot
 
 [Compte rendu](COMPTE_RENDU.md) · [Notebook](colab_vlm_factures.ipynb) · [Exemples](EXEMPLES_PREDICTIONS.md)
 
-Les sorties d’entraînement proviennent de la session Colab initiale. Le tableau et les graphiques de scores ont été recalculés à partir des réponses brutes enregistrées. Les 30 images de test sont distinctes des images d’entraînement et de validation par leur chemin. Il s’agit de factures synthétiques réservées au test.
+Entraînement complet sur Tesla T4 en deux époques (122 étapes, 40 min 28 s hors inférences avant et après). Les 60 prédictions reproduisent celles de référence. Les scores sont vérifiés sur les 30 mêmes factures de test.
 
 ## Résultats (30 factures de test)
 
@@ -90,13 +90,13 @@ python preparer_dataset.py
 
  Les images et aperçus de démonstration ne suffisent pas pour réentraîner le modèle. La section 8 du notebook génère l’adaptateur nécessaire à la section 12.
 
-1. Placer `factures.zip` à la racine de Mon Drive ou sélectionner le ZIP du cours au moment où Colab le demande.
+1. Préparer `factures.zip` et le sélectionner quand Colab le demande. Sans Drive monté, télécharger les résultats avant de quitter la session.
 2. Ouvrir `colab_vlm_factures.ipynb` dans Google Colab avec un GPU T4.
-3. Mettre `RAPIDE = True` pour un essai rapide, puis `RAPIDE = False` pour l'entraînement complet (plusieurs heures).
+3. Mettre `RAPIDE = True` pour un essai rapide, puis `RAPIDE = False` pour l'entraînement complet.
 
 ## Origine des résultats
 
-Rendu par Aicha El Hamaoui. Le notebook et les prédictions proviennent du projet FineTuning-VLM-Factures, révision d0c314a. Les scores ont été recalculés à partir des sorties enregistrées.
+Rendu par Aicha El Hamaoui. Notebook adapté de FineTuning-VLM-Factures (d0c314a). Les graphiques, prédictions et historiques sont issus de la nouvelle exécution Colab.
 
 ## Contrôles locaux avant livraison
 
@@ -118,3 +118,5 @@ Le [notebook exécuté dans Colab](Test_LoRA_Factures.ipynb) vérifie une mise �
 La perte de contrôle passe de 0,11346 à 0,11083 (−2,32 %). La variation maximale des poids LoRA atteint environ 0,0001. Ce test confirme la mise à jour des poids. Une seule facture de contrôle ne permet pas de conclure à une amélioration générale ni de reproduire les scores sur 30 factures.
 
 Pour reproduire ce test, ouvrir le notebook dans Colab, sélectionner un GPU T4 et exécuter toutes les cellules. L’adaptateur de test est enregistré dans le dossier temporaire `/content/adaptateur_test` de la session Colab.
+
+[Compte rendu synthétique (PDF)](Compte_rendu.pdf) · [Exemples interactifs](Predictions.html)

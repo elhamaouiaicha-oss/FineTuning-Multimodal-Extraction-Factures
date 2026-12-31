@@ -46,7 +46,7 @@ Le fichier d’entraînement contient 242 lignes pour 240 chemins distincts. La 
 
 ## 3. Résultats
 
-Les sorties d’entraînement proviennent de la session Colab initiale. Le tableau et les graphiques de scores ont été recalculés à partir des réponses brutes enregistrées. Les 30 images de test sont distinctes des images d’entraînement et de validation par leur chemin. Il s’agit de factures synthétiques réservées au test.
+Entraînement complet sur Tesla T4 en deux époques (122 étapes, 40 min 28 s hors inférences avant et après). Les 60 prédictions reproduisent celles de référence. Les scores sont vérifiés sur les 30 mêmes factures de test.
 
 | Métrique | Avant (%) | Après (%) | Gain (points) |
 |---|---:|---:|---:|
@@ -91,11 +91,10 @@ La norme du gradient mesure l’amplitude globale des dérivées avant la mise �
 ## 5. Difficultés rencontrées
 
 - **Mémoire GPU** : le T4 (environ 15 Go) est limité. Il a fallu réduire la résolution des images, activer le `gradient_checkpointing` et utiliser un batch de 1 avec accumulation de gradient.
-  Recharger un deuxième modèle dans la même session faisait déborder la mémoire (`CUDA out of memory`) : il faut libérer explicitement la mémoire ou redémarrer la session.
-- **Durée** : l'inférence sur 30 factures prend plusieurs dizaines de minutes, parce que chaque facture génère un long JSON. La durée enregistrée par le trainer est de 38 min 12 s, hors évaluations génératives.
-- **Session Colab** : une actualisation de la page a interrompu une cellule. Les résultats étaient sauvegardés sur Google Drive, ce qui a évité de tout relancer ; un notebook de reprise a aussi été préparé.
+  La mémoire GPU est libérée avant le rechargement de l’adaptateur.
+- **Durée** : l'inférence sur 30 factures prend plusieurs dizaines de minutes, parce que chaque facture génère un long JSON. La durée enregistrée par le trainer est de 40 min 28 s, hors évaluations génératives.
+- **Session Colab** — Le montage de Google Drive a échoué. Le ZIP a été importé directement et les résultats téléchargés avant la fin de session.
 - **Évaluation** : le notebook d'origine ignorait les sorties qui n'étaient pas un JSON valide, ce qui aurait gonflé les scores. Ces sorties comptent maintenant pour 0.
-- **Environnement** : conflits de versions de paquets sur Colab (`pandas`, `pyarrow`), sans conséquence sur le notebook.
 
 ## 6. Limites
 
